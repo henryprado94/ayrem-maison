@@ -2,6 +2,24 @@ const TELEFONO_WHATSAPP = "51917350936";
 const COSTO_DELIVERY = 15.00;
 const MONTO_DELIVERY_GRATIS = 250.00;
 
+// ===== Configuración de Firebase (ayrem-maison) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDGtE7ZGJkObfu4_DW_pfRfg8KR4sAqKFY",
+  authDomain: "ayrem-maison.firebaseapp.com",
+  projectId: "ayrem-maison",
+  storageBucket: "ayrem-maison.firebasestorage.app",
+  messagingSenderId: "972633520275",
+  appId: "1:972633520275:web:7f1663891082dc94b5b566"
+};
+
+let auth = null;
+let db = null;
+if (typeof firebase !== "undefined") {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+}
+
 let carrito = [];
 let metodoSeleccionado = null;
 let datosUltimaSolicitud = null;
@@ -422,7 +440,7 @@ document.getElementById("cancel-address-modal")?.addEventListener("click", () =>
   if (addressModal) addressModal.classList.remove("open");
 });
 
-document.getElementById("address-form")?.addEventListener("submit", (e) => {
+document.getElementById("address-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const addr = document.getElementById("saved-address-input")?.value.trim() || "";
   const maps = document.getElementById("saved-maps-input")?.value.trim() || "";
@@ -430,6 +448,19 @@ document.getElementById("address-form")?.addEventListener("submit", (e) => {
   localStorage.setItem("ayrem_maps", maps);
   cargarDatosUsuario();
   if (addressModal) addressModal.classList.remove("open");
+
+  // Si hay usuario logueado en Firebase, actualiza su dirección en Firestore
+  const user = auth?.currentUser;
+  if (db && user) {
+    try {
+      await db.collection("usuarios").doc(user.uid).set(
+        { direccion: addr, mapsUrl: maps },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn("No se pudo actualizar dirección en Firestore:", err);
+    }
+  }
 });
 
 document.getElementById("open-orders-modal")?.addEventListener("click", () => {
@@ -458,7 +489,7 @@ document.getElementById("close-orders-modal")?.addEventListener("click", () => {
   if (ordersModal) ordersModal.classList.remove("open");
 });
 
-// ===== Login con Google (visual listo para Firebase) + Código de verificación (OTP) =====
+// ===== Login con Google REAL (Firebase Auth) + Guardar usuario en Firestore =====
 function resetVistaLogin() {
   if (loginStep1) loginStep1.classList.remove("hidden");
   if (verifyCodeForm) verifyCodeForm.classList.add("hidden");
@@ -477,9 +508,58 @@ document.getElementById("close-login-modal")?.addEventListener("click", () => {
   if (loginModal) loginModal.classList.remove("open");
 });
 
-document.getElementById("google-login-btn")?.addEventListener("click", () => {
-  alert("Botón de Google listo. En cuanto conectemos tus credenciales de Firebase (firebaseConfig), aquí se abrirá la ventana oficial de 'Selecciona una cuenta' de Google.");
+document.getElementById("google-login-btn")?.addEventListener("click", async () => {
+  if (!auth) {
+    alert("Firebase no está cargado. Revisa que hayas pegado los scripts de Firebase en index.html.");
+    return;
+  }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await auth.signInWithPopup(provider);
+    const user = result.user;
+
+    const userData = {
+      uid: user.uid,
+      nombre: user.displayName || "Cliente AYRÉM",
+      email: user.email || "",
+      foto: user.photoURL || "",
+      ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    localStorage.setItem("ayrem_user", JSON.stringify({
+      uid: user.uid,
+      nombre: userData.nombre,
+      email: userData.email,
+      foto: userData.foto
+    }));
+
+    if (db) {
+      await db.collection("usuarios").doc(user.uid).set(userData, { merge: true });
+    }
+
+    cargarDatosUsuario();
+    resetVistaLogin();
+    if (loginModal) loginModal.classList.remove("open");
+  } catch (err) {
+    console.error("Error al iniciar sesión con Google:", err);
+    alert("No se pudo iniciar sesión con Google: " + (err.message || "Intenta nuevamente."));
+  }
 });
+
+// Mantener sesión iniciada si el usuario recarga la página
+if (auth) {
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      localStorage.setItem("ayrem_user", JSON.stringify({
+        uid: user.uid,
+        nombre: user.displayName || "Cliente AYRÉM",
+        email: user.email || "",
+        foto: user.photoURL || ""
+      }));
+      cargarDatosUsuario();
+    }
+  });
+}
 
 loginForm?.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -506,7 +586,7 @@ loginForm?.addEventListener("submit", (e) => {
   }
 });
 
-verifyCodeForm?.addEventListener("submit", (e) => {
+verifyCodeForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const codeEntered = document.getElementById("verification-code-input")?.value.trim() || "";
   const errorMsg = document.getElementById("code-error-msg");
@@ -517,6 +597,17 @@ verifyCodeForm?.addEventListener("submit", (e) => {
   }
 
   localStorage.setItem("ayrem_user", JSON.stringify(pendingLoginUser));
+  if (db && pendingLoginUser?.email) {
+    try {
+      await db.collection("usuarios").doc(pendingLoginUser.email).set({
+        ...pendingLoginUser,
+        ultimoAcceso: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    } catch (err) {
+      console.warn("No se pudo guardar usuario en Firestore:", err);
+    }
+  }
+
   pendingLoginUser = null;
   generatedOTP = null;
   cargarDatosUsuario();
@@ -526,7 +617,10 @@ verifyCodeForm?.addEventListener("submit", (e) => {
 
 document.getElementById("back-to-login-form")?.addEventListener("click", resetVistaLogin);
 
-logoutBtn?.addEventListener("click", () => {
+logoutBtn?.addEventListener("click", async () => {
+  if (auth) {
+    try { await auth.signOut(); } catch (e) {}
+  }
   localStorage.removeItem("ayrem_user");
   if (loginForm) loginForm.reset();
   cargarDatosUsuario();
@@ -1048,7 +1142,7 @@ receiptFileInput?.addEventListener("change", (e) => {
   }
 });
 
-document.getElementById("payment-form")?.addEventListener("submit", (e) => {
+document.getElementById("payment-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const nombre = document.getElementById("customer-name")?.value.trim() || "";
@@ -1084,8 +1178,12 @@ document.getElementById("payment-form")?.addEventListener("submit", (e) => {
     textoDelivery = esGratis ? "Delivery GRATIS (compra >= S/ 250)" : `Delivery (S/ ${costoEnvio.toFixed(2)})`;
   }
 
+  const currentUser = JSON.parse(localStorage.getItem("ayrem_user") || "null");
+
   datosUltimaSolicitud = {
     nombre,
+    email: currentUser?.email || "",
+    uid: currentUser?.uid || "",
     operacion,
     metodo: metodoLabel,
     delivery: textoDelivery,
@@ -1094,21 +1192,35 @@ document.getElementById("payment-form")?.addEventListener("submit", (e) => {
     mapsUrl,
     total: totalFinal,
     items: [...carrito],
+    estado: metodoSeleccionado?.esTarjeta ? "Simulado (Prueba)" : "Pendiente de validación",
     fecha: new Date().toLocaleDateString("es-PE")
   };
 
+  // Guardar en localStorage (para acceso rápido en Mis pedidos)
   const pedidosPrevios = JSON.parse(localStorage.getItem("ayrem_orders") || "[]");
   pedidosPrevios.unshift(datosUltimaSolicitud);
   localStorage.setItem("ayrem_orders", JSON.stringify(pedidosPrevios));
+
+  // Guardar en Firebase Firestore (en la nube)
+  if (db) {
+    try {
+      await db.collection("pedidos").add({
+        ...datosUltimaSolicitud,
+        creadoEn: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn("No se pudo guardar el pedido en Firestore:", err);
+    }
+  }
 
   const confHeading = document.getElementById("conf-heading");
   const confMessage = document.getElementById("conf-message");
   if (metodoSeleccionado?.esTarjeta) {
     if (confHeading) confHeading.textContent = "¡Pago registrado (modo prueba)!";
-    if (confMessage) confMessage.textContent = "Tu compra con tarjeta fue simulada correctamente. Al conectar Culqi o Mercado Pago, el cobro será automático.";
+    if (confMessage) confMessage.textContent = "Tu compra con tarjeta fue simulada y guardada en Firestore. Al conectar Culqi o Mercado Pago, el cobro será automático.";
   } else {
     if (confHeading) confHeading.textContent = "¡Solicitud registrada!";
-    if (confMessage) confMessage.textContent = "Hemos recibido los datos de tu pago. Verificaremos tu comprobante y el número de operación para confirmar el ingreso del dinero y coordinar la entrega de tu pedido.";
+    if (confMessage) confMessage.textContent = "Hemos recibido los datos de tu pago y los guardamos en nuestro sistema. Verificaremos tu comprobante y coordinaremos la entrega.";
   }
 
   const confName = document.getElementById("conf-name");
