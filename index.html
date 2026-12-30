@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYRÉM | Maison de Mode</title>
+  <!-- Fuentes elegantes de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS (Mapa interactivo gratuito) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Menú superior -->
+  <nav class="navbar">
+    <a href="#" class="logo">
+      <span class="logo-main">AYRÉM</span>
+      <span class="logo-sub">MAISON DE MODE</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#coleccion">Colección</a></li>
+      <li><a href="#contacto">Redes</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <!-- 1. Dirección de entrega -->
+      <button id="open-address-modal" class="nav-action-item" title="Ingresa tu dirección de entrega">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span id="nav-address-text" class="nav-action-truncate">Ingresa tu dirección de e...</span>
+      </button>
+
+      <!-- 2. Favoritos -->
+      <button id="open-favs-modal" class="nav-action-item" title="Ver mis favoritos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span class="nav-action-label">Favoritos</span>
+        <span id="favs-count" class="nav-fav-badge">0</span>
+      </button>
+
+      <!-- 3. Mis pedidos -->
+      <button id="open-orders-modal" class="nav-action-item" title="Ver mis pedidos">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+          <path d="m3.3 7 8.7 5 8.7-5"></path>
+          <path d="M12 22V12"></path>
+        </svg>
+        <span class="nav-action-label">Mis pedidos</span>
+      </button>
+
+      <!-- 4. Iniciar sesión -->
+      <button id="open-login-modal" class="nav-action-item" title="Iniciar sesión">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span id="nav-user-text" class="nav-action-label">Iniciar sesión</span>
+      </button>
+
+      <!-- 5. Carrito con contador -->
+      <button id="open-cart" class="cart-pill-btn" title="Ver carrito">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span id="cart-count">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Portada -->
+  <header class="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">EXCLUSIVE DESIGNS</p>
+      <h1 class="hero-title">AYRÉM</h1>
+      <div class="hero-divider">
+        <span></span>
+        <p>MAISON DE MODE</p>
+        <span></span>
+      </div>
+      <p class="hero-tagline">Feminine Elegance. Timeless Presence.</p>
+      <a href="#coleccion" class="btn-primary">Ver Colección</a>
+    </div>
+  </header>
+
+  <!-- Catálogo -->
+  <section id="coleccion" class="section">
+    <h2 class="section-title">Nuestra Colección</h2>
+    <div class="filters">
+      <button class="filter-btn active" data-categoria="todos">Todos</button>
+      <button class="filter-btn" data-categoria="vestidos">Vestidos</button>
+      <button class="filter-btn" data-categoria="tops">Tops</button>
+      <button class="filter-btn" data-categoria="conjuntos">Conjuntos</button>
+      <button class="filter-btn" data-categoria="pantalones">Pantalones</button>
+    </div>
+    <div id="product-grid" class="product-grid"></div>
+  </section>
+
+  <!-- Carrito deslizable (Mini-carrito estilo moderno) -->
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-header">
+      <div class="cart-header-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <h3>Mi carrito</h3>
+      </div>
+      <button id="close-cart" class="close-cart">&times;</button>
+    </div>
+    <div class="cart-brand-bar">
+      AYRÉM (<span id="drawer-cart-count">0</span>)
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-summary-line">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">S/ 0.00</span>
+      </div>
+      <div class="cart-summary-line total">
+        <span>Total</span>
+        <span id="cart-total">S/ 0.00</span>
+      </div>
+      <div class="cart-drawer-actions">
+        <button type="button" id="open-full-cart" class="btn-go-cart">Ir a mi carrito</button>
+        <button type="button" id="go-to-checkout" class="checkout-btn-pill">Comprar ahora</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Vista Completa: Mi carrito / Mis favoritos -->
+  <div id="full-cart-modal" class="modal-overlay">
+    <div class="modal-card full-cart-card">
+      <div class="full-cart-topbar">
+        <div class="full-cart-tabs">
+          <button type="button" class="fc-tab active" data-tab="carrito" id="tab-full-cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span>Mi carrito</span>
+          </button>
+          <button type="button" class="fc-tab" data-tab="favoritos" id="tab-full-favs">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span>Mis favoritos</span>
+          </button>
+        </div>
+        <button type="button" id="close-full-cart" class="close-modal">&times;</button>
+      </div>
+
+      <!-- Pestaña: Mi carrito -->
+      <div id="fc-panel-cart" class="fc-layout">
+        <div class="fc-main">
+          <div class="fc-brand-title">AYRÉM (<span id="fc-count">0</span>)</div>
+          <div class="fc-table-head">
+            <span>Producto</span>
+            <span>Talla</span>
+            <span>Cantidad</span>
+            <span>Sub Total</span>
+            <span></span>
+          </div>
+          <div id="fc-items-list" class="fc-items-list"></div>
+        </div>
+
+        <aside class="fc-summary-card">
+          <h3>Resumen de pedido</h3>
+          <div class="fc-summary-row">
+            <span>Subtotal</span>
+            <span id="fc-subtotal">S/ 0.00</span>
+          </div>
+          <div class="fc-summary-divider"></div>
+          <div class="fc-summary-row fc-total">
+            <span>Total</span>
+            <span id="fc-total">S/ 0.00</span>
+          </div>
+          <button type="button" id="fc-go-to-checkout" class="checkout-btn-pill full-width">Ir a comprar</button>
+        </aside>
+      </div>
+
+      <!-- Pestaña: Mis favoritos -->
+      <div id="fc-panel-favs" class="hidden">
+        <div class="fc-favs-wrap">
+          <div id="fc-favs-list" class="favs-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Dirección de entrega -->
+  <div id="address-modal" class="modal-overlay">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Dirección de entrega</h2>
+          <p class="modal-subtitle">Se guardará para autocompletar tu próximo delivery.</p>
+        </div>
+        <button id="close-address-modal" class="close-modal">&times;</button>
+      </div>
+      <form id="address-form" class="payment-form">
+        <div class="form-group">
+          <label for="saved-address-input">Dirección y referencia *</label>
+          <input type="text" id="saved-address-input" required placeholder="Ej: Av. Larco 450, Dpto 302, Miraflores">
+        </div>
+        <div class="form-group">
+          <label for="saved-maps-input">Enlace de Google Maps (opcional)</label>
+          <div class="maps-input-row">
+            <input type="url" id="saved-maps-input" placeholder="https://www.google.com/maps?q=...">
+            <button type="button" class="maps-open-btn" onclick="abrirSelectorMapa('saved-maps-input')">Elegir en mapa</button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="cancel-address-modal" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-confirm">Guardar dirección</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Selector de Mapa Interactivo (interno) -->
+  <div id="map-picker-modal" class="modal-overlay map-modal-overlay">
+    <div class="modal-card map-picker-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Ubica tu dirección</h2>
+          <p class="modal-subtitle">Haz clic en el mapa para colocar el pin en tu punto de entrega.</p>
+        </div>
+        <button id="close-map-picker" class="close-modal">&times;</button>
+      </div>
+
+      <div id="leaflet-map" class="leaflet-map-container"></div>
+
+      <div class="map-picker-bar">
+        <span id="map-coords-text" class="map-coords-text">Haz clic en el mapa para seleccionar tu ubicación.</span>
+        <button type="button" id="btn-my-location" class="btn-map-locate">Usar mi ubicación</button>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="cancel-map-picker" class="btn-secondary">Cancelar</button>
+        <button type="button" id="confirm-map-location" class="btn-confirm" disabled>Confirmar ubicación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Favoritos (rápido desde la barra superior) -->
+  <div id="favs-modal" class="modal-overlay">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Mis favoritos</h2>
+          <p class="modal-subtitle">Prendas que guardaste con el corazón.</p>
+        </div>
+        <button id="close-favs-modal" class="close-modal">&times;</button>
+      </div>
+      <div id="favs-list" class="favs-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Mis pedidos -->
+  <div id="orders-modal" class="modal-overlay">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Mis pedidos</h2>
+          <p class="modal-subtitle">Historial de solicitudes registradas en este dispositivo.</p>
+        </div>
+        <button id="close-orders-modal" class="close-modal">&times;</button>
+      </div>
+      <div id="orders-list" class="orders-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Iniciar sesión (Google + Correo/OTP) -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Mi cuenta</h2>
+          <p id="login-subtitle" class="modal-subtitle">Inicia sesión con Google o ingresa tus datos.</p>
+        </div>
+        <button id="close-login-modal" class="close-modal">&times;</button>
+      </div>
+
+      <div id="login-step-1">
+        <button type="button" id="google-login-btn" class="google-auth-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="auth-divider"><span>o</span></div>
+
+        <form id="login-form" class="payment-form">
+          <div class="form-group">
+            <label for="login-name">Nombres y apellidos *</label>
+            <input type="text" id="login-name" required placeholder="Ej: Ana María Torres López">
+          </div>
+          <div class="form-group">
+            <label for="login-email">Correo electrónico *</label>
+            <input type="email" id="login-email" required placeholder="correo@ejemplo.com">
+          </div>
+          <div class="form-actions">
+            <button type="button" id="logout-btn" class="btn-secondary hidden">Cerrar sesión</button>
+            <button type="submit" class="btn-confirm">Enviar código</button>
+          </div>
+        </form>
+      </div>
+
+      <form id="verify-code-form" class="payment-form hidden">
+        <div class="demo-code-alert">
+          <span>Modo prueba — Código enviado a <strong id="verify-email-label"></strong>:</span>
+          <strong id="demo-code-display" class="demo-code-number">------</strong>
+        </div>
+        <div class="form-group">
+          <label for="verification-code-input">Código de verificación (6 dígitos) *</label>
+          <input type="text" id="verification-code-input" maxlength="6" inputmode="numeric" required placeholder="Ej: 123456" class="code-input">
+        </div>
+        <p id="code-error-msg" class="code-error hidden">El código ingresado no es correcto. Intenta nuevamente.</p>
+        <div class="form-actions">
+          <button type="button" id="back-to-login-form" class="btn-secondary">Cambiar correo</button>
+          <button type="submit" class="btn-confirm">Verificar e ingresar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pasarela de Pago (3 pasos) -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-breadcrumb">Carrito &gt; <strong>Pago</strong></span>
+          <h2 class="modal-title">Completar pago</h2>
+        </div>
+        <button id="close-checkout" class="close-modal">&times;</button>
+      </div>
+
+      <div class="stepper">
+        <div class="step active" id="step-indicator-1">
+          <div class="step-circle">1</div>
+          <span>Elige tu medio de pago</span>
+        </div>
+        <div class="step-line" id="step-line-1"></div>
+        <div class="step" id="step-indicator-2">
+          <div class="step-circle">2</div>
+          <span>Formulario de pago</span>
+        </div>
+        <div class="step-line" id="step-line-2"></div>
+        <div class="step" id="step-indicator-3">
+          <div class="step-circle">3</div>
+          <span>Confirmación de solicitud</span>
+        </div>
+      </div>
+
+      <!-- PASO 1 -->
+      <div id="checkout-step-1" class="checkout-step">
+        <div class="payment-options">
+          <button class="payment-option payment-option-card" data-method="tarjeta">
+            <div class="payment-icon-img payment-icon-svg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0E0B0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </div>
+            <div class="payment-info">
+              <strong>Tarjeta de crédito o débito</strong>
+              <span>Visa, Mastercard, Amex, Diners (pago automático)</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+
+          <button class="payment-option" data-method="bcp">
+            <div class="payment-icon-img">
+              <img src="assets/img/pagos/logo bcp.png" alt="BCP">
+            </div>
+            <div class="payment-info">
+              <strong>BCP</strong>
+              <span>Transferencia directa a cuenta BCP</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+
+          <button class="payment-option" data-method="interbancaria">
+            <div class="payment-icon-img">
+              <img src="assets/img/pagos/icono banco transferencia.png" alt="Transferencias Interbancarias">
+            </div>
+            <div class="payment-info">
+              <strong>Otras transferencias interbancarias</strong>
+              <span>Interbank, BBVA, Scotiabank, BanBif, etc.</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+
+          <button class="payment-option" data-method="yape">
+            <div class="payment-icon-img">
+              <img src="assets/img/pagos/logo yape.png" alt="Yape">
+            </div>
+            <div class="payment-info">
+              <strong>Yape</strong>
+              <span>Paga rápido con Yape</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+
+          <button class="payment-option" data-method="plin">
+            <div class="payment-icon-img">
+              <img src="assets/img/pagos/logo plin.png" alt="Plin">
+            </div>
+            <div class="payment-info">
+              <strong>Plin</strong>
+              <span>Paga rápido con Plin</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+
+          <button class="payment-option" data-method="sip">
+            <div class="payment-icon-img">
+              <img src="assets/img/pagos/logo sip.png" alt="SIP">
+            </div>
+            <div class="payment-info">
+              <strong>SIP</strong>
+              <span>Paga rápido con SIP</span>
+            </div>
+            <span class="payment-arrow">&rsaquo;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2 -->
+      <div id="checkout-step-2" class="checkout-step hidden">
+        <div class="selected-method-banner">
+          <div class="payment-icon-img" id="selected-method-icon-wrap">
+            <img id="selected-method-logo" src="" alt="Logo método de pago">
+          </div>
+          <div>
+            <h3 id="selected-method-name">Método</h3>
+            <p id="selected-method-desc">Sigue las instrucciones para completar tu pago.</p>
+          </div>
+        </div>
+
+        <!-- Bloque de cuentas para transferencia/billeteras -->
+        <div id="transfer-instructions-box" class="payment-instructions-box">
+          <p class="inst-label">Datos para realizar el pago (haz clic para copiar):</p>
+          <div id="payment-account-detail" class="inst-details-list"></div>
+          <div class="inst-holder-block">
+            <p><strong>Titular:</strong> Ailyn Maibeth Carquin Mendocilla</p>
+            <p><strong>Empresa:</strong> AYRÉM Maison de Mode</p>
+          </div>
+        </div>
+
+        <form id="payment-form" class="payment-form">
+          <div class="form-group">
+            <label for="customer-name">Nombres y apellidos *</label>
+            <input type="text" id="customer-name" required placeholder="Ej: Ana María Torres López">
+          </div>
+
+          <!-- Campos exclusivos para TARJETA -->
+          <div id="card-payment-fields" class="card-payment-box hidden">
+            <div class="card-demo-badge">Modo prueba — Formulario listo para conectar Culqi o Mercado Pago</div>
+            <div class="form-group">
+              <label for="card-number">Número de tarjeta *</label>
+              <input type="text" id="card-number" maxlength="19" inputmode="numeric" placeholder="0000 0000 0000 0000">
+            </div>
+            <div class="card-row-2">
+              <div class="form-group">
+                <label for="card-expiry">Vencimiento (MM/AA) *</label>
+                <input type="text" id="card-expiry" maxlength="5" inputmode="numeric" placeholder="12/28">
+              </div>
+              <div class="form-group">
+                <label for="card-cvv">CVV / CBB *</label>
+                <input type="password" id="card-cvv" maxlength="4" inputmode="numeric" placeholder="123">
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos exclusivos para TRANSFERENCIA / YAPE / PLIN / SIP -->
+          <div id="transfer-payment-fields">
+            <div class="form-group">
+              <label for="operation-number">Número de operación *</label>
+              <input type="text" id="operation-number" required placeholder="Ej: 00482915">
+            </div>
+
+            <div class="form-group">
+              <label for="receipt-file">Sube tu comprobante de pago (imagen) *</label>
+              <input type="file" id="receipt-file" accept="image/*" required>
+              <div id="receipt-preview" class="receipt-preview hidden">
+                <img id="receipt-img" src="" alt="Vista previa del comprobante">
+              </div>
+              <div id="ai-validation-status" class="ai-status hidden"></div>
+            </div>
+          </div>
+
+          <label class="delivery-option" for="delivery-checkbox">
+            <input type="checkbox" id="delivery-checkbox">
+            <div class="delivery-text">
+              <strong>Incluir Delivery (+ S/ 15.00)</strong>
+              <span id="delivery-note">Sin marcar: deberás recoger tu pedido en tienda. Márcalo si deseas envío por delivery.</span>
+            </div>
+          </label>
+
+          <div id="delivery-fields" class="delivery-fields hidden">
+            <div class="form-group">
+              <label for="delivery-address">Dirección de entrega y referencia *</label>
+              <input type="text" id="delivery-address" placeholder="Ej: Av. Larco 450, Dpto 302, Miraflores (frente al parque)">
+            </div>
+            <div class="form-group">
+              <label for="delivery-maps">Enlace de ubicación en Google Maps *</label>
+              <div class="maps-input-row">
+                <input type="url" id="delivery-maps" placeholder="https://www.google.com/maps?q=...">
+                <button type="button" class="maps-open-btn" onclick="abrirSelectorMapa('delivery-maps')">Elegir en mapa</button>
+              </div>
+              <small class="field-hint">Pulsa “Elegir en mapa”, haz clic en tu casa y el enlace se completará solo.</small>
+            </div>
+          </div>
+
+          <div id="payment-info-alert" class="info-alert">
+            &#9432; Tu comprobante será validado con el número de operación para confirmar el ingreso del dinero y programar la entrega de tu pedido.
+          </div>
+
+          <div class="payment-summary">
+            <div class="summary-row">
+              <span>Monto:</span>
+              <span id="summary-subtotal">S/ 0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Entrega / Delivery:</span>
+              <span id="summary-delivery">Recojo en tienda (S/ 0.00)</span>
+            </div>
+            <div class="summary-row">
+              <span>Comisión:</span>
+              <span>S/ 0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total a pagar:</span>
+              <span id="summary-total">S/ 0.00</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="back-to-step-1" class="btn-secondary">Cancelar / Volver</button>
+            <button type="submit" id="submit-payment-btn" class="btn-confirm">Enviar comprobante</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PASO 3 -->
+      <div id="checkout-step-3" class="checkout-step hidden">
+        <div class="confirmation-box">
+          <div class="confirm-check">&#10003;</div>
+          <h3 id="conf-heading">¡Solicitud registrada!</h3>
+          <p id="conf-message">Hemos recibido los datos de tu pago. Verificaremos tu comprobante y el número de operación para confirmar el ingreso del dinero y coordinar la entrega de tu pedido.</p>
+
+          <div class="confirm-details">
+            <p><strong>Cliente:</strong> <span id="conf-name"></span></p>
+            <p><strong>Medio de pago:</strong> <span id="conf-method"></span></p>
+            <p><strong>N.° de operación:</strong> <span id="conf-op"></span></p>
+            <p><strong>Entrega:</strong> <span id="conf-delivery"></span></p>
+            <p id="conf-address-row" class="hidden"><strong>Dirección:</strong> <span id="conf-address"></span></p>
+            <p id="conf-maps-row" class="hidden"><strong>Google Maps:</strong> <a id="conf-maps" href="#" target="_blank" style="color:#E3C8A4;">Ver ubicación</a></p>
+            <p><strong>Total:</strong> <span id="conf-total"></span></p>
+          </div>
+
+          <div class="form-actions vertical">
+            <button type="button" id="notify-whatsapp" class="whatsapp-btn">
+              <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp" width="22" height="22">
+              <span>Notificar pago por WhatsApp</span>
+            </button>
+            <button type="button" id="finish-checkout" class="btn-secondary">Listo, volver a la tienda</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contacto">
+    <h3 class="footer-logo">AYRÉM</h3>
+    <p class="footer-brand-sub">MAISON DE MODE</p>
+    <p class="footer-subtitle">Feminine Elegance. Timeless Presence.</p>
+    <div class="social-links">
+      <a href="https://wa.me/51917350936" target="_blank" class="social-item">
+        <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp" width="22" height="22">
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://www.instagram.com/ayrem.maison?evlk=YnV2aWNhcnQ3aXEz" target="_blank" class="social-item">
+        <img src="https://img.icons8.com/fluency/48/instagram-new.png" alt="Instagram" width="22" height="22">
+        <span>Instagram</span>
+      </a>
+      <a href="https://www.facebook.com/share/1KcSZnoaus/" target="_blank" class="social-item">
+        <img src="https://img.icons8.com/color/48/facebook-new.png" alt="Facebook" width="22" height="22">
+        <span>Facebook</span>
+      </a>
+      <a href="https://www.tiktok.com/@ayrem.maison?_r=1&_t=ZS-9Cdev5t6HC9" target="_blank" class="social-item">
+        <img src="https://img.icons8.com/color/48/tiktok--v1.png" alt="TikTok" width="22" height="22">
+        <span>TikTok</span>
+      </a>
+    </div>
+    <p class="footer-copy">&copy; 2026 AYRÉM Maison de Mode. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a href="https://wa.me/51917350936?text=Hola%20AYRÉM%20Maison%20de%20Mode,%20quisiera%20más%20información%20sobre%20sus%20prendas"
+     class="whatsapp-float"
+     target="_blank"
+     title="Escríbenos por WhatsApp">
+    <img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp" width="24" height="24">
+    <span>WhatsApp</span>
+  </a>
+
+  <!-- Modal Aviso de Cookies -->
+  <div id="cookie-modal" class="modal-overlay">
+    <div class="modal-card cookie-card">
+      <div class="cookie-header">
+        <h2 class="cookie-title">Antes de empezar a comprar</h2>
+      </div>
+
+      <div id="cookie-main-view" class="cookie-body">
+        <p>
+          Utilizamos cookies de origen y de terceros, incluidas otras tecnologías de rastreo de editores externos,
+          para ofrecerle la funcionalidad completa de nuestro sitio web, personalizar su experiencia de usuario,
+          realizar análisis y entregar publicidad personalizada.
+        </p>
+        <p>
+          Al hacer clic en “Aceptar todo”, acepta el uso de estas tecnologías. Puede personalizar sus preferencias
+          en “Configuración de cookies y servicios”.
+        </p>
+
+        <button type="button" id="open-cookie-policy" class="cookie-link-btn">
+          Aviso de cookies y uso compartido de datos
+        </button>
+
+        <div class="cookie-actions">
+          <button type="button" id="cookie-accept-all" class="btn-cookie-primary">Aceptar todo</button>
+          <button type="button" id="cookie-open-settings" class="btn-cookie-secondary">Configuración de cookies y servicios</button>
+        </div>
+      </div>
+
+      <div id="cookie-settings-view" class="cookie-body hidden">
+        <div class="cookie-setting-row">
+          <div>
+            <strong>Cookies esenciales</strong>
+            <small>Necesarias para el carrito, dirección de envío y proceso de pago.</small>
+          </div>
+          <span class="cookie-always-on">Siempre activas</span>
+        </div>
+
+        <label class="cookie-setting-row cookie-toggle-label" for="cookie-analytics">
+          <div>
+            <strong>Análisis y personalización</strong>
+            <small>Nos ayudan a mejorar el catálogo y recomendarte prendas.</small>
+          </div>
+          <input type="checkbox" id="cookie-analytics" checked>
+        </label>
+
+        <div class="cookie-actions">
+          <button type="button" id="cookie-save-prefs" class="btn-cookie-primary">Guardar preferencias</button>
+          <button type="button" id="cookie-back-main" class="btn-cookie-secondary">Volver</button>
+        </div>
+      </div>
+
+      <div id="cookie-policy-view" class="cookie-body hidden">
+        <p>
+          <strong>AYRÉM Maison de Mode</strong> utiliza almacenamiento local y cookies únicamente para recordar
+          los productos de tu carrito, tu dirección de entrega guardada, tus preferencias de privacidad y el
+          historial de pedidos en tu dispositivo.
+        </p>
+        <div class="cookie-actions">
+          <button type="button" id="cookie-policy-back" class="btn-cookie-secondary">Entendido, volver</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
