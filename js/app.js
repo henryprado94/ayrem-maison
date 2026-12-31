@@ -463,28 +463,70 @@ document.getElementById("address-form")?.addEventListener("submit", async (e) =>
   }
 });
 
-document.getElementById("open-orders-modal")?.addEventListener("click", () => {
+// ===== Mis Pedidos (Filtrado por usuario desde Firestore) =====
+document.getElementById("open-orders-modal")?.addEventListener("click", async () => {
   const listEl = document.getElementById("orders-list");
-  const pedidos = JSON.parse(localStorage.getItem("ayrem_orders") || "[]");
-  if (listEl) {
-    if (pedidos.length === 0) {
-      listEl.innerHTML = `<p class="orders-empty">Aún no tienes pedidos registrados en este dispositivo.</p>`;
-    } else {
-      listEl.innerHTML = pedidos.map(p => `
-        <div class="order-card">
-          <div class="order-card-header">
-            <span>Op. ${p.operacion}</span>
-            <span>S/ ${Number(p.total).toFixed(2)}</span>
-          </div>
-          <p><strong>Fecha:</strong> ${p.fecha}</p>
-          <p><strong>Medio:</strong> ${p.metodo}</p>
-          <p><strong>Entrega:</strong> ${p.delivery}</p>
-        </div>
-      `).join("");
+  if (!listEl) return;
+
+  const currentUser = auth?.currentUser || JSON.parse(localStorage.getItem("ayrem_user") || "null");
+
+  if (!currentUser || !currentUser.email) {
+    listEl.innerHTML = `<p class="orders-empty">Inicia sesión para ver el historial de tus pedidos.</p>`;
+    if (ordersModal) ordersModal.classList.add("open");
+    return;
+  }
+
+  listEl.innerHTML = `<p class="orders-empty">Cargando tus pedidos...</p>`;
+  if (ordersModal) ordersModal.classList.add("open");
+
+  let pedidos = [];
+
+  // 1. Buscar en Firebase Firestore filtrando por el correo del usuario actual
+  if (db) {
+    try {
+      const snapshot = await db
+        .collection("pedidos")
+        .where("email", "==", currentUser.email)
+        .get();
+
+      snapshot.forEach((doc) => {
+        pedidos.push(doc.data());
+      });
+
+      // Ordenar del más reciente al más antiguo
+      pedidos.sort((a, b) => {
+        const tA = a.creadoEn?.seconds || 0;
+        const tB = b.creadoEn?.seconds || 0;
+        return tB - tA;
+      });
+    } catch (err) {
+      console.warn("Error al leer pedidos desde Firestore:", err);
     }
   }
-  if (ordersModal) ordersModal.classList.add("open");
+
+  // 2. Respaldo en localStorage filtrado por correo (por si no hay conexión)
+  if (pedidos.length === 0) {
+    const locales = JSON.parse(localStorage.getItem("ayrem_orders") || "[]");
+    pedidos = locales.filter((p) => p.email === currentUser.email);
+  }
+
+  if (pedidos.length === 0) {
+    listEl.innerHTML = `<p class="orders-empty">Aún no tienes pedidos registrados con tu cuenta (${currentUser.email}).</p>`;
+  } else {
+    listEl.innerHTML = pedidos.map(p => `
+      <div class="order-card">
+        <div class="order-card-header">
+          <span>Op. ${p.operacion}</span>
+          <span>S/ ${Number(p.total).toFixed(2)}</span>
+        </div>
+        <p><strong>Fecha:</strong> ${p.fecha}</p>
+        <p><strong>Medio:</strong> ${p.metodo}</p>
+        <p><strong>Entrega:</strong> ${p.delivery}</p>
+      </div>
+    `).join("");
+  }
 });
+
 document.getElementById("close-orders-modal")?.addEventListener("click", () => {
   if (ordersModal) ordersModal.classList.remove("open");
 });
@@ -1196,7 +1238,7 @@ document.getElementById("payment-form")?.addEventListener("submit", async (e) =>
     fecha: new Date().toLocaleDateString("es-PE")
   };
 
-  // Guardar en localStorage (para acceso rápido en Mis pedidos)
+  // Guardar en localStorage (respaldo local)
   const pedidosPrevios = JSON.parse(localStorage.getItem("ayrem_orders") || "[]");
   pedidosPrevios.unshift(datosUltimaSolicitud);
   localStorage.setItem("ayrem_orders", JSON.stringify(pedidosPrevios));
