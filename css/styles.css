@@ -817,7 +817,7 @@ body {
 }
 
 .cart-footer {
-  padding: 1.1rem 1.3rem 1.3rem;
+  padding: 1.1rem 1.3rem 4.6rem;
   border-top: 1px solid var(--borde-dorado);
   background: var(--bg-negro);
 }
@@ -2120,7 +2120,7 @@ footer {
 /* Botón flotante de WhatsApp */
 .whatsapp-float {
   position: fixed;
-  bottom: 20px;
+  bottom: 74px;
   right: 20px;
   background: #25D366;
   color: #FFFFFF;
