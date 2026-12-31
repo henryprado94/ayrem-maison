@@ -1055,6 +1055,16 @@ function abrirPasarelaPago() {
     alert("Tu carrito está vacío. Agrega al menos una prenda.");
     return;
   }
+
+  // Verificar si ya tiene una dirección guardada
+  const direccionGuardada = localStorage.getItem("ayrem_address");
+  if (!direccionGuardada || direccionGuardada.trim() === "") {
+    if (cartDrawer) cartDrawer.classList.remove("open");
+    if (fullCartModal) fullCartModal.classList.remove("open");
+    if (addressModal) addressModal.classList.add("open");
+    return;
+  }
+
   if (cartDrawer) cartDrawer.classList.remove("open");
   if (fullCartModal) fullCartModal.classList.remove("open");
   mostrarPaso(1);
